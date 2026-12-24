@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * House of Ideas HR Management System — Design System
+ * Visual & operational philosophy: VIC Recruitment Control Room (calm white working surface inside a deep dark frame,
+ * sentence-case geometric hierarchy, pill controls, hairline cards, outlined watermark header, gradient hairline footer).
+ * Brand identity: Official House of Ideas colors (Violet #7F11E0, Gold #FFD524, Amber #ECB602, Lilac #B58CFF, Night #140F1E/#0B0812).
+ */
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-heading: var(--heading);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+
+  /* Semantic state pairs (light & dark AA compliant) */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  /* Official HOI Brand Swatches */
+  --color-hoi-violet: #7f11e0;
+  --color-hoi-violet-deep: #4a0a86;
+  --color-hoi-lilac: #b58cff;
+  --color-hoi-gold: #ffd524;
+  --color-hoi-amber: #ecb602;
+  --color-hoi-night: #0b0812;
+  --color-hoi-night-up: #140f1e;
+}
+
+:root {
+  --radius: 0.875rem; /* 14px base radius (VIC Recruitment geometry) */
+
+  /* Calm cool-paper canvas with crisp white cards */
+  --background: #f6f7fb;
+  --foreground: #141126;
+  --card: #ffffff;
+  --card-foreground: #141126;
+  --popover: #ffffff;
+  --popover-foreground: #141126;
+
+  /* Nudge Rule: working violet cleared for AA contrast (>6.2:1) on white; official #7F11E0 in logo & gradients */
+  --primary: #6d0dc2;
+  --primary-foreground: #ffffff;
+  --heading: #5f0cb0;
+
+  --secondary: #eff1f7;
+  --secondary-foreground: #141126;
+  --muted: #f0f1f6;
+  --muted-foreground: #565371;
+  --accent: #f3ecfc;
+  --accent-foreground: #4a0a86;
+  --destructive: #c81e1e;
+  --border: #e3e5ef;
+  --input: #d5d8e5;
+  --ring: #7f11e0;
+
+  /* Dark frame sidebar (HOI Night) */
+  --sidebar: #140f1e;
+  --sidebar-foreground: #ece7f3;
+  --sidebar-primary: #ffd524; /* Gold-takes-dark rule */
+  --sidebar-primary-foreground: #141126;
+  --sidebar-accent: rgba(255, 255, 255, 0.09);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(236, 231, 243, 0.12);
+
+  /* Semantic state pairs — warm colors reserved STRICTLY for needs-a-person signals */
+  --success: #0f766e;
+  --success-soft: #e6f7f5;
+  --warning: #a15207;
+  --warning-soft: #fef4df;
+  --danger: #b91c1c;
+  --danger-soft: #fdecec;
+  --info: #5f0cb0;
+  --info-soft: #f2eafa;
+
+  /* Decorative brand gradient ends */
+  --deco-from: #7f11e0;
+  --deco-to: #ffd524;
+}
+
+.dark {
+  --background: #0b0812;
+  --foreground: #ece7f3;
+  --card: #140f1e;
+  --card-foreground: #ece7f3;
+  --popover: #1b1428;
+  --popover-foreground: #ece7f3;
+
+  --primary: #b58cff;
+  --primary-foreground: #140f1e;
+  --heading: #cdb3ff;
+
+  --secondary: #221a31;
+  --secondary-foreground: #ece7f3;
+  --muted: #1d1629;
+  --muted-foreground: #a89fb8;
+  --accent: #271a3f;
+  --accent-foreground: #dfd1ff;
+  --destructive: #f87171;
+  --border: rgba(236, 231, 243, 0.12);
+  --input: rgba(236, 231, 243, 0.16);
+  --ring: #b58cff;
+
+  --sidebar: #08060d;
+  --sidebar-foreground: #ece7f3;
+  --sidebar-primary: #ffd524;
+  --sidebar-primary-foreground: #141126;
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(236, 231, 243, 0.1);
+
+  --success: #5eead4;
+  --success-soft: rgba(20, 184, 166, 0.18);
+  --warning: #fcd34d;
+  --warning-soft: rgba(245, 158, 11, 0.18);
+  --danger: #fca5a5;
+  --danger-soft: rgba(239, 68, 68, 0.18);
+  --info: #cdb3ff;
+  --info-soft: rgba(127, 17, 224, 0.24);
+
+  --deco-from: #9b51ff;
+  --deco-to: #ffd524;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+  html[lang="ar"] body {
+    font-family: var(--font-cairo), "Cairo", var(--font-dm-sans), ui-sans-serif, sans-serif;
+    line-height: 1.65;
+  }
+  html[lang="ar"] h1,
+  html[lang="ar"] h2,
+  html[lang="ar"] h3,
+  html[lang="ar"] h4 {
+    font-family: var(--font-cairo), "Cairo", var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+    letter-spacing: 0 !important;
+  }
+  html[lang="ar"] .font-display {
+    font-family: var(--font-cairo), "Cairo", var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: rgba(255, 213, 36, 0.4);
+    color: inherit;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 32%, transparent) transparent;
+  }
+}
+
+/* Tabular lining numerals for tables, counters, and analytics */
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* VIC-inspired signature footer hairline rule in HOI violet → gold */
+.hoi-rule {
+  height: 1px;
+  background-image: linear-gradient(90deg, var(--deco-from), var(--deco-to));
+}
+
+/* Empty-state staggered brand dot grid */
+.hoi-dots {
+  --d: 22px;
+  background-image:
+    radial-gradient(circle at center, var(--deco-from) 0 24%, transparent 28%),
+    radial-gradient(circle at center, var(--deco-to) 0 22%, transparent 26%);
+  background-size: var(--d) var(--d), var(--d) var(--d);
+  background-position: 0 0, calc(var(--d) / 2) calc(var(--d) / 2);
+}
+
+/* Subtle live pulse ring rotation */
+@keyframes hoi-turn {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(1turn); }
+}
+.hoi-turn {
+  animation: hoi-turn 900ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* Print styling for Rapport exports & QR member badges */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #141126 !important;
+  }
+  .print-sheet {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
