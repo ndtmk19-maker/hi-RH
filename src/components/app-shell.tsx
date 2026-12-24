@@ -176,8 +176,7 @@ export function AppShell({
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    window.location.assign("/login");
   };
 
   const isActive = (href: string) => {

@@ -10,6 +10,69 @@ import { ForbiddenError, UnauthenticatedError } from "@/lib/errors";
 export const SESSION_COOKIE_NAME = "hoi_hr_session";
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 48; // 48 hours (matches VIC Recruitment session policy)
 
+function getSigningSecret(): string {
+  if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16) {
+    return process.env.SESSION_SECRET;
+  }
+  // Stable per-project secret across Vercel lambda instances when SESSION_SECRET isn't configured yet.
+  // Always set a strong SESSION_SECRET in production environment variables.
+  const seed = process.env.VERCEL_PROJECT_ID || process.env.VERCEL_URL || "hoi-hr-local-dev-secret-change-me";
+  return crypto.createHash("sha256").update(`hoi-hr-v1:${seed}`).digest("hex");
+}
+
+function signTokenPayload(user: AuthUser, expiresAtMs: number): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      uid: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      jobTitle: user.jobTitle,
+      phone: user.phone,
+      avatarInitials: user.avatarInitials,
+      exp: expiresAtMs,
+    })
+  ).toString("base64url");
+  const sig = crypto.createHmac("sha256", getSigningSecret()).update(payload).digest("base64url");
+  return `v1.${payload}.${sig}`;
+}
+
+function verifySignedToken(token: string): AuthUser | null {
+  if (!token.startsWith("v1.")) return null;
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [, payload, sig] = parts;
+  const expected = crypto.createHmac("sha256", getSigningSecret()).update(payload).digest("base64url");
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      uid: string;
+      email: string;
+      name: string;
+      role: UserRole;
+      jobTitle: string | null;
+      phone: string | null;
+      avatarInitials: string;
+      exp: number;
+    };
+    if (!data.uid || !data.exp || data.exp <= Date.now()) return null;
+    if (!["admin", "manager", "member"].includes(data.role)) return null;
+    return {
+      id: data.uid,
+      email: data.email,
+      name: data.name,
+      role: data.role,
+      jobTitle: data.jobTitle ?? null,
+      phone: data.phone ?? null,
+      avatarInitials: data.avatarInitials || "HR",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -37,17 +100,45 @@ export function createSession(
   meta?: { ipAddress?: string | null; userAgent?: string | null }
 ): { token: string; expiresAt: string } {
   const db = getDb();
-  const token = crypto.randomBytes(32).toString("base64url");
-  const tokenHash = hashSessionToken(token);
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS).toISOString();
+  const expiresAtMs = Date.now() + SESSION_DURATION_MS;
+  const expiresAt = new Date(expiresAtMs).toISOString();
 
+  // On Vercel serverless, /tmp SQLite is not shared across instances, so emit an HMAC-signed token.
+  // On normal persistent servers, use opaque DB-backed random tokens for instant revocation.
+  let token: string;
+  if (process.env.VERCEL === "1") {
+    const u = db
+      .prepare(`SELECT id, email, name, role, job_title, phone, avatar_initials FROM users WHERE id = ?`)
+      .get(userId) as
+      | { id: string; email: string; name: string; role: UserRole; job_title: string | null; phone: string | null; avatar_initials: string }
+      | undefined;
+    if (u) {
+      token = signTokenPayload(
+        {
+          id: u.id,
+          email: u.email,
+          name: u.name,
+          role: u.role,
+          jobTitle: u.job_title,
+          phone: u.phone,
+          avatarInitials: u.avatar_initials,
+        },
+        expiresAtMs
+      );
+    } else {
+      token = crypto.randomBytes(32).toString("base64url");
+    }
+  } else {
+    token = crypto.randomBytes(32).toString("base64url");
+  }
+
+  const tokenHash = hashSessionToken(token);
   db.prepare(
     `INSERT INTO sessions (id, user_id, token_hash, expires_at, ip_address, user_agent)
      VALUES (?, ?, ?, ?, ?, ?)`
   ).run(newId("ses"), userId, tokenHash, expiresAt, meta?.ipAddress ?? null, meta?.userAgent ?? null);
 
   db.prepare(`UPDATE users SET last_login_at = datetime('now') WHERE id = ?`).run(userId);
-  // Cleanup expired sessions lazily
   db.prepare(`DELETE FROM sessions WHERE expires_at < ?`).run(new Date().toISOString());
 
   return { token, expiresAt };
@@ -61,6 +152,10 @@ export function deleteSessionByToken(token: string): void {
 
 export function getUserBySessionToken(token: string | undefined | null): AuthUser | null {
   if (!token) return null;
+  // On Vercel serverless, verify HMAC-signed token even if this lambda instance has an empty /tmp DB.
+  if (process.env.VERCEL === "1" && token.startsWith("v1.")) {
+    return verifySignedToken(token);
+  }
   const db = getDb();
   const tokenHash = hashSessionToken(token);
   const row = db
@@ -84,7 +179,13 @@ export function getUserBySessionToken(token: string | undefined | null): AuthUse
       }
     | undefined;
 
-  if (!row) return null;
+  if (!row) {
+    // Allow HMAC-verified token across separate Vercel lambda instances
+    if (process.env.VERCEL === "1") {
+      return verifySignedToken(token);
+    }
+    return null;
+  }
   if (!row.is_active) return null;
   if (new Date(row.expires_at).getTime() <= Date.now()) {
     db.prepare(`DELETE FROM sessions WHERE token_hash = ?`).run(tokenHash);
@@ -133,7 +234,7 @@ export function buildSessionCookieOptions(expiresAt: string) {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.COOKIE_SECURE === "true",
+    secure: process.env.VERCEL === "1" || process.env.COOKIE_SECURE === "true",
     path: "/",
     expires: new Date(expiresAt),
   };
@@ -145,7 +246,7 @@ export function clearSessionCookieOptions() {
     value: "",
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.COOKIE_SECURE === "true",
+    secure: process.env.VERCEL === "1" || process.env.COOKIE_SECURE === "true",
     path: "/",
     maxAge: 0,
   };

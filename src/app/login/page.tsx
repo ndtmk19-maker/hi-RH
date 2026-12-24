@@ -39,8 +39,8 @@ export default function LoginPage() {
         setError(json?.error?.message || t.login.errorDefault);
         return;
       }
-      router.push("/");
-      router.refresh();
+      // Full navigation ensures fresh server render with the new HttpOnly cookie (avoids router cache redirect loop)
+      window.location.assign("/");
     } catch {
       setError(t.login.errorNetwork);
     } finally {
