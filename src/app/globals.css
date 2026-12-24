@@ -10,9 +10,9 @@
  */
 
 @theme inline {
-  --font-sans: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), "DM Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);
@@ -181,18 +181,18 @@
     font-weight: 500;
   }
   html[lang="ar"] body {
-    font-family: var(--font-cairo), "Cairo", var(--font-dm-sans), ui-sans-serif, sans-serif;
+    font-family: "Cairo", "DM Sans", ui-sans-serif, sans-serif;
     line-height: 1.65;
   }
   html[lang="ar"] h1,
   html[lang="ar"] h2,
   html[lang="ar"] h3,
   html[lang="ar"] h4 {
-    font-family: var(--font-cairo), "Cairo", var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+    font-family: "Cairo", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
     letter-spacing: 0 !important;
   }
   html[lang="ar"] .font-display {
-    font-family: var(--font-cairo), "Cairo", var(--font-plus-jakarta), ui-sans-serif, sans-serif;
+    font-family: "Cairo", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);

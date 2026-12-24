@@ -1,6 +1,7 @@
 import React from "react";
 import { requirePageUser } from "@/lib/auth";
 import { getDb } from "@/db/client";
+import { runSeed } from "@/db/seed";
 import { computeOperationalAlerts } from "@/lib/alerts";
 import { safeJsonParse } from "@/lib/utils";
 import { AppShell } from "@/components/app-shell";
@@ -8,6 +9,7 @@ import { AppShell } from "@/components/app-shell";
 export const dynamic = "force-dynamic";
 
 export default async function ProtectedAppLayout({ children }: { children: React.ReactNode }) {
+  runSeed();
   const user = await requirePageUser();
   const db = getDb();
   const alerts = computeOperationalAlerts();

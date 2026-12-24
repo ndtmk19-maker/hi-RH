@@ -394,8 +394,16 @@ declare global {
 }
 
 export function getDbPath(): string {
-  const raw = process.env.DATABASE_PATH || "./data/hoi-hr.db";
-  return path.isAbsolute(raw) ? raw : path.resolve(process.cwd(), raw);
+  if (process.env.DATABASE_PATH) {
+    return path.isAbsolute(process.env.DATABASE_PATH)
+      ? process.env.DATABASE_PATH
+      : path.resolve(process.cwd(), process.env.DATABASE_PATH);
+  }
+  // On serverless hosts like Vercel, the app bundle directory is read-only; /tmp is writable.
+  if (process.env.VERCEL === "1") {
+    return "/tmp/hoi-hr.db";
+  }
+  return path.resolve(process.cwd(), "data", "hoi-hr.db");
 }
 
 export function getDb(): DatabaseSync {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { created, definePublicRoute, ok, parseBody, assertRateLimit, getClientIp } from "@/lib/api";
 import { getDb } from "@/db/client";
+import { runSeed } from "@/db/seed";
 import { NotFoundError, BadRequestError } from "@/lib/errors";
 import { generateNextCandidateCode } from "@/lib/domain";
 import { newId } from "@/lib/utils";
@@ -10,6 +11,7 @@ import { newId } from "@/lib/utils";
  * Applicants NEVER gain access to the internal HR workspace or other candidates' data.
  */
 export const GET = definePublicRoute<{ slug: string }>(async ({ params }) => {
+  runSeed();
   const db = getDb();
   const camp = db
     .prepare(

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db/client";
+import { runSeed } from "@/db/seed";
 import {
   buildSessionCookieOptions,
   createSession,
@@ -20,6 +21,7 @@ export const POST = definePublicRoute(async ({ req }) => {
   assertRateLimit(`login:${ip}`, 20, 60_000);
 
   const { email, password } = await parseBody(req, loginSchema);
+  runSeed();
   const db = getDb();
   const user = db
     .prepare(
